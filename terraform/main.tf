@@ -60,7 +60,7 @@ resource "kubernetes_deployment_v1" "this" {
 
             env {
               name = "MAINTENANCE"
-              value = "true"
+              value = "false"
             }
 
             volume_mount {
