@@ -1,4 +1,4 @@
-FROM rust:1.95-alpine3.23 AS rust
+FROM rust:1.101-alpine3.25@sha256:9e01e2262610f9bd0fb7b5c1eb7306e2312c23d80443eeee8aff10445d0159e6 AS rust
 
 WORKDIR /build
 

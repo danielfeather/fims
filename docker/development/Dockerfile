@@ -1,4 +1,4 @@
-FROM rust:1.95 AS rust
+FROM rust:1.101.1 AS rust
 
 COPY --from=denoland/deno:bin-2.7.14 /deno /usr/local/bin/deno
 
