@@ -13,7 +13,7 @@ use axum::{
 use jsonwebtoken::{DecodingKey, Validation, jwk::JwkSet};
 use serde::{Deserialize, Serialize};
 use tower_sessions::Session;
-use tracing::error;
+use tracing::{debug, error};
 use url::Url;
 use uuid::{Uuid, Version};
 
@@ -51,6 +51,7 @@ async fn redirect(
         query.append_pair("client_id", &oidc.client_id);
         query.append_pair("state", &state);
         query.append_pair("redirect_uri", redirect_uri.as_str());
+        query.append_pair("response_type", "code");
         query.append_pair("scope", "openid");
     }
 
@@ -152,7 +153,11 @@ async fn callback(
             StatusCode::INTERNAL_SERVER_ERROR
         })?;
 
-    let token_res = res.json::<OAuthTokenResponse>().await.map_err(|e| {
+    let value = res.json::<serde_json::Value>().await.unwrap();
+
+    debug!("{value:#?}");
+
+    let token_res: OAuthTokenResponse = serde_json::from_value(value).map_err(|e| {
         error!("deserialization error: {e}");
         StatusCode::INTERNAL_SERVER_ERROR
     })?;

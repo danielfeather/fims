@@ -1,8 +1,8 @@
-{% extends "page.njk" %} 
+{% extends "page.j2" %} 
 {% block body %}
 <a href="/" class="govuk-back-link">Back</a>
 <h1 class="govuk-heading-l">New receipt</h1>
-<form action="/receipt/new">
+<form action="/receipt/new" method="post">
     <div class="govuk-form-group">
         <label class="govuk-label" for="event-name">
             Give a brief description of the receipt
