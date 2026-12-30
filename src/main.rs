@@ -26,8 +26,6 @@ const TEMPLATE_PATH: &str = "views";
 
 pub struct AppState {
     env: Environment<'static>,
-    #[cfg(not(feature = "debug"))]
-    manifest: Manifest,
     _pool: Pool<Postgres>,
     config: Config,
     maintenance: bool,
@@ -86,8 +84,6 @@ async fn main() {
 
     let state = Arc::new(AppState {
         env,
-        #[cfg(not(feature = "debug"))]
-        manifest: maybe_manifest.expect("Unable to find asset manifest"),
         _pool,
         config,
         maintenance: std::env::var("MAINTENANCE").map_or(false, |val| val == "true"),

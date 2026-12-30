@@ -28,25 +28,6 @@ pub fn router(state: Arc<AppState>) -> Router<Arc<AppState>> {
 }
 
 async fn list(State(state): State<Arc<AppState>>) -> axum::response::Result<Html<String>> {
-    let scripts = assets::resolve_scripts(
-        Path::new("client/main.ts"),
-        #[cfg(not(feature = "debug"))]
-        Some(&state.manifest),
-        #[cfg(feature = "debug")]
-        None,
-    );
-    debug!("Loaded scripts");
-
-    let css = assets::resolve_css(
-        Path::new("client/main.ts"),
-        #[cfg(not(feature = "debug"))]
-        Some(&state.manifest),
-        #[cfg(feature = "debug")]
-        None,
-    );
-    debug!("Loaded css");
-
-    debug!("attempting to read IAM_ROLE");
     let role_arn = std::env::var("IAM_ROLE")
         .map_err(|_| (StatusCode::SERVICE_UNAVAILABLE, "Service is misconfigured"))?;
 
@@ -93,7 +74,7 @@ async fn list(State(state): State<Arc<AppState>>) -> axum::response::Result<Html
     let templ = state.env.get_template("receipts.j2").unwrap();
 
     let res = match templ
-        .render(context! { css => css, scripts => scripts, receipts => minijinja::value::Serde(receipts), active => 0 })
+        .render(context! { receipts => minijinja::value::Serde(receipts), active => 0 })
     {
         Ok(templ) => templ,
         Err(e) => {
@@ -156,29 +137,9 @@ async fn get_receipt(PathParam(id): PathParam<String>) -> axum::response::Result
 }
 
 async fn new_form(State(state): State<Arc<AppState>>) -> axum::response::Result<Html<String>> {
-    let scripts = assets::resolve_scripts(
-        Path::new("client/main.ts"),
-        #[cfg(not(feature = "debug"))]
-        Some(&state.manifest),
-        #[cfg(feature = "debug")]
-        None,
-    );
-    debug!("Loaded scripts");
-
-    let css = assets::resolve_css(
-        Path::new("client/main.ts"),
-        #[cfg(not(feature = "debug"))]
-        Some(&state.manifest),
-        #[cfg(feature = "debug")]
-        None,
-    );
-    debug!("Loaded css");
-
     let templ = state.env.get_template("new-receipt.j2").unwrap();
 
-    let res = match templ
-        .render(context! { css => css, scripts => scripts, pages => minijinja::value::Serde(PAGES), active => 0 })
-    {
+    let res = match templ.render(context! { active => 0 }) {
         Ok(templ) => templ,
         Err(e) => {
             let string = format!("{e}");

@@ -115,22 +115,6 @@ async fn success(
     State(state): State<Arc<AppState>>,
     session: Session,
 ) -> axum::response::Result<Response> {
-    let scripts = assets::resolve_scripts(
-        Path::new("client/main.ts"),
-        #[cfg(not(feature = "debug"))]
-        Some(&state.manifest),
-        #[cfg(feature = "debug")]
-        None,
-    );
-
-    let css = assets::resolve_css(
-        Path::new("client/main.ts"),
-        #[cfg(not(feature = "debug"))]
-        Some(&state.manifest),
-        #[cfg(feature = "debug")]
-        None,
-    );
-
     let filename = session
         .remove::<String>("filename")
         .await
@@ -143,34 +127,18 @@ async fn success(
     let templ = state.env.get_template("success.j2").unwrap();
 
     let res = templ
-        .render(context! { css => css, scripts => scripts, filename => filename, pages => minijinja::value::Serde(PAGES), active => 1 })
+        .render(context! { filename => filename, active => 1 })
         .unwrap();
 
     Ok(Html(res).into_response())
 }
 
 async fn form(State(state): State<Arc<AppState>>) -> axum::response::Result<Response> {
-    let scripts = assets::resolve_scripts(
-        Path::new("client/main.ts"),
-        #[cfg(not(feature = "debug"))]
-        Some(&state.manifest),
-        #[cfg(feature = "debug")]
-        None,
-    );
-    debug!("Loaded scripts");
-
-    let css = assets::resolve_css(
-        Path::new("client/main.ts"),
-        #[cfg(not(feature = "debug"))]
-        Some(&state.manifest),
-        #[cfg(feature = "debug")]
-        None,
-    );
-
-    let res = state.env
+    let res = state
+        .env
         .get_template("upload.j2")
         .unwrap()
-        .render(context! { css => css, scripts => scripts, pages => minijinja::value::Serde(PAGES), active => 1 })
+        .render(context! { active => 1 })
         .unwrap();
 
     Ok(Html(res).into_response())

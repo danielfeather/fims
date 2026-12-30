@@ -39,27 +39,11 @@ pub async fn maintenance(
     next: Next,
 ) -> Response {
     if state.maintenance && request.uri() != "/healthz" {
-        let scripts = assets::resolve_scripts(
-            Path::new("client/main.ts"),
-            #[cfg(not(feature = "debug"))]
-            Some(&state.manifest),
-            #[cfg(feature = "debug")]
-            None,
-        );
-
-        let css = assets::resolve_css(
-            Path::new("client/main.ts"),
-            #[cfg(not(feature = "debug"))]
-            Some(&state.manifest),
-            #[cfg(feature = "debug")]
-            None,
-        );
-
         let res = state
             .env
             .get_template("service-unavailable.j2")
             .unwrap()
-            .render(context! { css => css, scripts => scripts })
+            .render(context! {})
             .unwrap();
 
         let mut response = Html(res).into_response();
